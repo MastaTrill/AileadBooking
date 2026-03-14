@@ -127,7 +127,7 @@ def extract_lead_data(chat_history_text):
     result = extraction_model.generate_content(prompt)
     try:
         clean_data = json.loads(result.text)
-    except Exception as e:
+    except json.JSONDecodeError as e:
         print(f"JSON decode error: {e}")
         clean_data = {
             "name": "",
@@ -168,6 +168,6 @@ async def sms_reply(From: str = Form(...), Body: str = Form(...)):
         # 5. Send the reply back to the lead
         return Response(content=str(resp), media_type="application/xml")
 
-    except Exception as e:
+    except (KeyError, AttributeError, sqlite3.DatabaseError, RuntimeError) as e:
         print(f"System Error: {e}")
         return Response(content="System Error", status_code=500)
