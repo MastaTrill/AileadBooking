@@ -93,6 +93,11 @@ def create_user(username, password, client_id, role="client"):
 
 
 def reset_user_password(username, new_password):
+    if not validate_password(new_password):
+        raise ValueError(
+            "Password must be at least 8 characters, include a letter and a number."
+        )
+
     conn = sqlite3.connect("leads.db")
     cursor = conn.cursor()
     # Also reset role to 'agent' for test consistency
@@ -113,6 +118,9 @@ def reset_user_password(username, new_password):
             "UPDATE users SET password=?, role='agent' WHERE username=?",
             (hash_password(new_password), username),
         )
+    if cursor.rowcount == 0:
+        conn.close()
+        raise ValueError("User not found")
     conn.commit()
     conn.close()
 

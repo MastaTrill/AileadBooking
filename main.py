@@ -193,9 +193,6 @@ async def login(username: str = FastBody(...), password: str = FastBody(...)):
     if not validate_username(username):
         print(f"[DEBUG login] Invalid username: {username}")
         raise HTTPException(status_code=400, detail="Invalid username format.")
-    if not validate_password(password):
-        print(f"[DEBUG login] Invalid password: {password}")
-        raise HTTPException(status_code=400, detail="Invalid password format.")
     role = authenticate_user(username, password)
     if role:
         # Fetch client_id for session
