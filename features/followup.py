@@ -1,0 +1,16 @@
+# Automated follow-up module (stub)
+
+import sqlite3
+from datetime import datetime, timedelta
+
+
+def schedule_followup(lead_id, message, delay_hours):
+    due_time = (datetime.utcnow() + timedelta(hours=delay_hours)).isoformat()
+    conn = sqlite3.connect("leads.db")
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO followups (lead_id, message, due_time) VALUES (?, ?, ?)",
+        (lead_id, message, due_time),
+    )
+    conn.commit()
+    conn.close()

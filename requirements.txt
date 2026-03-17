@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+twilio
+genai
+python-dotenv
+playwright
+pytz
+requests
+jinja2
+python-multipart
+googletrans==4.0.0rc1
+google-api-python-client
+google-auth-oauthlib

@@ -1,0 +1,19 @@
+# .eslintrc.json for accessibility, compatibility, and security linting (Node.js/JS projects)
+{
+    "env": {
+        "browser": true,
+        "es2021": true
+    },
+    "extends": [
+        "eslint:recommended",
+        "plugin:security/recommended",
+        "plugin:compat/recommended",
+        "plugin:jsx-a11y/recommended"
+    ],
+    "plugins": [
+        "security",
+        "compat",
+        "jsx-a11y"
+    ],
+    "rules": {}
+}

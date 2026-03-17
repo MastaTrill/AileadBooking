@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2em;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .stats {
+            background: #f4f4f4;
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 2em;
+        }
+
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leads-table th,
+        .leads-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+        }
+
+        .leads-table th {
+            background: #eaeaea;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Dashboard</h1>
+    <p>Welcome, <strong>{{ user.username }}</strong> (Role: {{ user.role }})</p>
+    <div class="stats">
+        <h2>Stats</h2>
+        <pre>{{ stats }}</pre>
+    </div>
+    <h2>Leads</h2>
+    <table class="leads-table">
+        <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Zip</th>
+            <th>Status</th>
+            <th>Notes</th>
+        </tr>
+        {% for lead in leads %}
+        <tr>
+            <td>{{ lead[0] }}</td>
+            <td>{{ lead[1] }}</td>
+            <td>{{ lead[2] }}</td>
+            <td>{{ lead[3] }}</td>
+            <td>{{ lead[4] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+
+</html>
