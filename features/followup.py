@@ -1,11 +1,11 @@
 # Automated follow-up module (stub)
 
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def schedule_followup(lead_id, message, delay_hours):
-    due_time = (datetime.utcnow() + timedelta(hours=delay_hours)).isoformat()
+    due_time = (datetime.now(UTC) + timedelta(hours=delay_hours)).isoformat()
     conn = sqlite3.connect("leads.db")
     cursor = conn.cursor()
     cursor.execute(
