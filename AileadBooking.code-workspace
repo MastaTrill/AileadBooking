@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../../aileadbooking/AileadBooking"
+		}
+	],
+	"settings": {
+		"circleci.filters.branchFilter": "allBranches",
+		"circleci.persistedProjectSelection": []
+	}
+}
