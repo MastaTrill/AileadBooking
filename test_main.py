@@ -287,7 +287,8 @@ def test_dashboard_and_audit_logs():
 
     dashboard = client.get("/dashboard")
     assert dashboard.status_code == 200
-    assert "Dashboard Lead" in dashboard.text
+    assert "Powered by `/leads`, `/analytics/summary`, and `/me`." in dashboard.text
+    assert "Loading your live dashboard data from the API." in dashboard.text
 
     Path(main_module.AUDIT_LOG_PATH).write_text(
         "2026-03-17 user updated lead\n2026-03-17 user created note\n",

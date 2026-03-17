@@ -1,4 +1,5 @@
 import logging
+import os
 import secrets
 import sqlite3
 from datetime import UTC, datetime, timedelta
@@ -39,7 +40,7 @@ app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
 AUDIT_LOG_PATH = Path("audit.log")
-DB_PATH = "leads.db"
+DB_PATH = os.getenv("DATABASE_PATH", "leads.db")
 SESSION_TIMEOUT = timedelta(minutes=30)
 
 
@@ -157,6 +158,9 @@ def ensure_column(
 
 
 def init_db() -> None:
+    db_parent = Path(DB_PATH).parent
+    if str(db_parent) not in ("", "."):
+        db_parent.mkdir(parents=True, exist_ok=True)
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(

@@ -12,10 +12,11 @@ SCOPES = ["https://www.googleapis.com/auth/calendar"]
 
 def get_calendar_service():
     creds = None
+    token_path = os.getenv("GOOGLE_CALENDAR_TOKEN_PATH", "token.json")
 
     # Load existing token
-    if os.path.exists("token.json"):
-        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+    if os.path.exists(token_path):
+        creds = Credentials.from_authorized_user_file(token_path, SCOPES)
 
     # Refresh token if expired
     if creds and creds.expired and creds.refresh_token:

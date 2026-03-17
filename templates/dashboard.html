@@ -4,67 +4,487 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>AileadBooking Dashboard</title>
     <style>
+        :root {
+            color-scheme: light;
+            --bg: #f3efe7;
+            --surface: #fffdf8;
+            --surface-strong: #ffffff;
+            --ink: #172033;
+            --muted: #6d7485;
+            --line: #d8d3c5;
+            --brand: #0f766e;
+            --brand-soft: #d7f3ef;
+            --accent: #9a3412;
+            --accent-soft: #fce7d6;
+            --shadow: 0 20px 45px rgba(23, 32, 51, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            margin: 2em;
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background:
+                radial-gradient(circle at top left, rgba(15, 118, 110, 0.10), transparent 30%),
+                radial-gradient(circle at top right, rgba(154, 52, 18, 0.10), transparent 25%),
+                var(--bg);
+            color: var(--ink);
+        }
+
+        main {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .eyebrow {
+            font-size: 12px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--brand);
+            margin-bottom: 10px;
         }
 
         h1 {
-            color: #2c3e50;
+            font-size: clamp(2rem, 4vw, 3.6rem);
+            line-height: 0.95;
+            margin: 0 0 10px;
+            max-width: 8ch;
         }
 
-        .stats {
-            background: #f4f4f4;
-            padding: 1em;
-            border-radius: 8px;
-            margin-bottom: 2em;
+        .hero p {
+            margin: 0;
+            max-width: 48ch;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.6;
         }
 
-        .leads-table {
+        .hero-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 220px;
+        }
+
+        .user-card,
+        .panel,
+        .stat-card {
+            background: var(--surface-strong);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .user-card {
+            padding: 18px;
+        }
+
+        .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .primary-btn {
+            background: var(--brand);
+            color: white;
+        }
+
+        .secondary-btn {
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+
+        .ghost-btn {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .stat-card {
+            padding: 18px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .panel {
+            margin-top: 24px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 16px 20px 0;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 10px 14px;
+            background: white;
+            min-width: 160px;
+            font: inherit;
+        }
+
+        table {
             width: 100%;
             border-collapse: collapse;
         }
 
-        .leads-table th,
-        .leads-table td {
-            border: 1px solid #ccc;
-            padding: 8px;
+        th,
+        td {
+            text-align: left;
+            padding: 14px 20px;
+            border-top: 1px solid var(--line);
+            vertical-align: top;
         }
 
-        .leads-table th {
-            background: #eaeaea;
+        th {
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+
+        .status-pill.booked {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pill.qualified {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-pill.new {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .empty,
+        .message {
+            padding: 18px 20px;
+            color: var(--muted);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column;
+            }
+
+            .hero-actions {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            main {
+                padding: 20px 14px 28px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            th,
+            td {
+                padding: 12px 14px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <h1>Dashboard</h1>
-    <p>Welcome, <strong>{{ user.username }}</strong> (Role: {{ user.role }})</p>
-    <div class="stats">
-        <h2>Stats</h2>
-        <pre>{{ stats }}</pre>
-    </div>
-    <h2>Leads</h2>
-    <table class="leads-table">
-        <tr>
-            <th>Name</th>
-            <th>Phone</th>
-            <th>Zip</th>
-            <th>Status</th>
-            <th>Notes</th>
-        </tr>
-        {% for lead in leads %}
-        <tr>
-            <td>{{ lead[0] }}</td>
-            <td>{{ lead[1] }}</td>
-            <td>{{ lead[2] }}</td>
-            <td>{{ lead[3] }}</td>
-            <td>{{ lead[4] }}</td>
-        </tr>
-        {% endfor %}
-    </table>
+    <main>
+        <section class="hero">
+            <div>
+                <div class="eyebrow">AileadBooking</div>
+                <h1>Leads, bookings, and follow-ups in one place.</h1>
+                <p id="heroCopy">Loading your live dashboard data from the API.</p>
+            </div>
+            <div class="hero-actions">
+                <div class="user-card">
+                    <div class="label">Signed In As</div>
+                    <div class="value" id="userSummary">Loading...</div>
+                    <div class="button-row">
+                        <button class="secondary-btn" id="refreshBtn" type="button">Refresh</button>
+                        <button class="ghost-btn" id="logoutBtn" type="button">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="label">Total Leads</div>
+                <div class="stat-number" id="totalLeads">0</div>
+            </article>
+            <article class="stat-card">
+                <div class="label">Booked</div>
+                <div class="stat-number" id="bookedLeads">0</div>
+            </article>
+            <article class="stat-card">
+                <div class="label">Booking Rate</div>
+                <div class="stat-number" id="bookingRate">0%</div>
+            </article>
+            <article class="stat-card">
+                <div class="label">Lead Sources</div>
+                <div class="stat-number" id="leadSources">0</div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Lead Pipeline</div>
+                    <div class="panel-subtitle">Powered by `/leads`, `/analytics/summary`, and `/me`.</div>
+                </div>
+            </div>
+            <div class="toolbar">
+                <select id="statusFilter">
+                    <option value="">All statuses</option>
+                    <option value="New">New</option>
+                    <option value="Qualified">Qualified</option>
+                    <option value="Booked">Booked</option>
+                </select>
+                <input id="phoneFilter" type="text" placeholder="Filter by phone">
+                <button class="primary-btn" id="applyFiltersBtn" type="button">Apply Filters</button>
+            </div>
+            <div class="message hidden" id="dashboardMessage"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Zip</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="leadTableBody">
+                    <tr>
+                        <td colspan="5" class="empty">Loading leads...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const state = {
+            user: null,
+            stats: null,
+            leads: []
+        };
+
+        const userSummary = document.getElementById('userSummary');
+        const heroCopy = document.getElementById('heroCopy');
+        const totalLeads = document.getElementById('totalLeads');
+        const bookedLeads = document.getElementById('bookedLeads');
+        const bookingRate = document.getElementById('bookingRate');
+        const leadSources = document.getElementById('leadSources');
+        const leadTableBody = document.getElementById('leadTableBody');
+        const dashboardMessage = document.getElementById('dashboardMessage');
+        const statusFilter = document.getElementById('statusFilter');
+        const phoneFilter = document.getElementById('phoneFilter');
+
+        function setMessage(message, isError = false) {
+            if (!message) {
+                dashboardMessage.classList.add('hidden');
+                dashboardMessage.textContent = '';
+                return;
+            }
+
+            dashboardMessage.classList.remove('hidden');
+            dashboardMessage.textContent = message;
+            dashboardMessage.style.color = isError ? '#b91c1c' : '#6d7485';
+        }
+
+        function renderUser() {
+            if (!state.user) {
+                userSummary.textContent = 'Unavailable';
+                return;
+            }
+
+            userSummary.textContent = `${state.user.username} · ${state.user.role}`;
+            heroCopy.textContent = `Client ${state.user.client_id} is connected. This dashboard now reads live user, analytics, and lead data from the API layer.`;
+        }
+
+        function renderStats() {
+            const stats = state.stats || {};
+            totalLeads.textContent = stats.total_leads ?? 0;
+            bookedLeads.textContent = stats.booked_leads ?? 0;
+            bookingRate.textContent = `${Math.round(stats.booking_rate ?? 0)}%`;
+            leadSources.textContent = Object.keys(stats.lead_sources || {}).length;
+        }
+
+        function statusClass(status) {
+            const value = (status || '').toLowerCase();
+            if (value.includes('book')) return 'booked';
+            if (value.includes('qual')) return 'qualified';
+            if (value.includes('new')) return 'new';
+            return '';
+        }
+
+        function renderLeads() {
+            if (!state.leads.length) {
+                leadTableBody.innerHTML = '<tr><td colspan="5" class="empty">No leads matched the current filters.</td></tr>';
+                return;
+            }
+
+            leadTableBody.innerHTML = state.leads.map((lead) => `
+                <tr>
+                    <td>${lead.name || 'Unknown'}</td>
+                    <td>${lead.phone || ''}</td>
+                    <td>${lead.zip || ''}</td>
+                    <td><span class="status-pill ${statusClass(lead.status)}">${lead.status || 'Unknown'}</span></td>
+                    <td>${lead.ai_notes || ''}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function fetchJson(url) {
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                throw new Error(error.detail || `Request failed: ${response.status}`);
+            }
+
+            return response.json();
+        }
+
+        async function loadDashboard() {
+            setMessage('');
+            try {
+                const params = new URLSearchParams();
+                if (statusFilter.value) params.set('status', statusFilter.value);
+                if (phoneFilter.value.trim()) params.set('phone', phoneFilter.value.trim());
+
+                const [user, stats, leads] = await Promise.all([
+                    fetchJson('/me'),
+                    fetchJson('/analytics/summary'),
+                    fetchJson(`/leads${params.toString() ? `?${params.toString()}` : ''}`)
+                ]);
+
+                state.user = user;
+                state.stats = stats;
+                state.leads = leads.items || [];
+                renderUser();
+                renderStats();
+                renderLeads();
+            } catch (error) {
+                setMessage(error.message || 'Unable to load dashboard data.', true);
+                leadTableBody.innerHTML = '<tr><td colspan="5" class="empty">Dashboard data could not be loaded.</td></tr>';
+            }
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+        document.getElementById('applyFiltersBtn').addEventListener('click', loadDashboard);
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            const response = await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
+            if (response.ok) {
+                window.location = '/login';
+            } else {
+                setMessage('Logout failed. Please try again.', true);
+            }
+        });
+
+        loadDashboard();
+    </script>
 </body>
 
 </html>
