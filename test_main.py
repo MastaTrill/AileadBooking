@@ -77,6 +77,13 @@ def test_health_check():
     assert resp.json()["status"] == "online"
 
 
+def test_auth_pages_render():
+    reset_app_state()
+    assert client.get("/login").status_code == 200
+    assert client.get("/register").status_code == 200
+    assert client.get("/reset-password").status_code == 200
+
+
 def test_auth_me_and_logout_flow():
     reset_app_state()
     assert register_user(role="admin").status_code == 200

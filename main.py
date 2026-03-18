@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Form, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -42,6 +43,22 @@ templates = Jinja2Templates(directory="templates")
 AUDIT_LOG_PATH = Path("audit.log")
 DB_PATH = os.getenv("DATABASE_PATH", "leads.db")
 SESSION_TIMEOUT = timedelta(minutes=30)
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "lax")
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+if ALLOWED_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=ALLOWED_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 
 class RegisterRequest(BaseModel):
@@ -539,6 +556,21 @@ def health_check() -> dict[str, str]:
     return {"status": "online", "bot": "LeadGen AI Active"}
 
 
+@app.get("/login")
+async def login_page(request: Request):
+    return templates.TemplateResponse(request, "login.html", {})
+
+
+@app.get("/register")
+async def register_page(request: Request):
+    return templates.TemplateResponse(request, "register.html", {})
+
+
+@app.get("/reset-password")
+async def reset_password_page(request: Request):
+    return templates.TemplateResponse(request, "reset-password.html", {})
+
+
 @app.post("/register")
 async def register(payload: RegisterRequest) -> dict[str, str]:
     if not validate_username(payload.username):
@@ -600,7 +632,13 @@ async def login(payload: LoginRequest) -> JSONResponse:
             "username": payload.username,
         }
     )
-    resp.set_cookie("session_id", session_id, httponly=True, samesite="lax")
+    resp.set_cookie(
+        "session_id",
+        session_id,
+        httponly=True,
+        samesite=SESSION_COOKIE_SAMESITE,
+        secure=SESSION_COOKIE_SECURE,
+    )
     return resp
 
 

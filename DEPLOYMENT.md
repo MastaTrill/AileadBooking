@@ -26,6 +26,8 @@ Required for core AI and API behavior:
 - `DATABASE_PATH`
 - `GEMINI_API_KEY`
 - `SMS_WEBHOOK_TOKEN`
+- `SESSION_COOKIE_SECURE`
+- `SESSION_COOKIE_SAMESITE`
 
 Required for SMS sending and follow-ups:
 
@@ -55,11 +57,17 @@ Required for Google Calendar integration:
 
 - `GOOGLE_CALENDAR_TOKEN_PATH`
 
+Set this when frontend and backend are on different origins:
+
+- `ALLOWED_ORIGINS`
+
 Notes:
 
 - `GOOGLE_CALENDAR_TOKEN_PATH` should point to a mounted `token.json` file already authorized for Calendar access.
 - `DATABASE_PATH` should point to persistent storage, for example `/app/data/leads.db`.
 - `SMS_WEBHOOK_TOKEN` should be a long random secret and validated by your SMS provider webhook config.
+- `SESSION_COOKIE_SECURE=true` should be used in production behind HTTPS.
+- `ALLOWED_ORIGINS` should be a comma-separated list of trusted frontend origins when CORS is needed.
 
 ## Single-Instance Production Checklist
 
