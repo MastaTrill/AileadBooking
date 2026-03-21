@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 
@@ -264,9 +265,13 @@ def test_sms_webhook_and_followup_update(monkeypatch):
     monkeypatch.setattr(main_module, "handle_webchat_message", lambda *_: "Thanks!")
     monkeypatch.setattr(main_module.crm, "sync_lead_to_crm", lambda payload: True)
 
+    sms_token = os.getenv("SMS_WEBHOOK_TOKEN")
+    headers = {"x-webhook-token": sms_token} if sms_token else {}
+
     webhook = client.post(
         "/sms/webhook",
         data={"Body": "Need help", "From": "+15555550123", "client_id": 1},
+        headers=headers,
     )
     assert webhook.status_code == 200
     assert webhook.json()["reply"] == "Thanks!"
