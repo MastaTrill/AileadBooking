@@ -1,21 +1,21 @@
 import asyncio
 import os
 import random
-from playwright.async_api import async_playwright
-from google import genai
-from features.multilang import detect_language, translate_text
+
 from dotenv import load_dotenv
+from playwright.async_api import async_playwright
+
 from alerts import send_alert
+from features.multilang import detect_language, translate_text
+from features.webchat import generate_ai_reply
 
 load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 
 def get_ai_reply(user_text):
     user_lang = detect_language(user_text)
     prompt = f"You are a helpful assistant for a Roofing company. Be concise and professional. Respond in the user's language: {user_lang}. Lead says: {user_text}"
-    response = client.models.generate_content(model="gemini-1.5-flash", contents=prompt)
-    ai_reply = response.text
+    ai_reply = generate_ai_reply(prompt)
     if user_lang != "en":
         ai_reply = translate_text(ai_reply, user_lang)
     return ai_reply
