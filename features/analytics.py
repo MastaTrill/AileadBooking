@@ -1,10 +1,14 @@
 # Analytics dashboard module (stub)
 
+import os
 import sqlite3
 
 
+DB_PATH = os.getenv("DATABASE_PATH", "leads.db")
+
+
 def get_booking_stats(client_id=None):
-    conn = sqlite3.connect("leads.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     if client_id is not None:
         cursor.execute("SELECT COUNT(*) FROM leads WHERE client_id=?", (client_id,))

@@ -1,12 +1,16 @@
 # Admin panel enhancements module (stub)
 
-import sqlite3
 import csv
 import io
+import os
+import sqlite3
+
+
+DB_PATH = os.getenv("DATABASE_PATH", "leads.db")
 
 
 def filter_leads(criteria):
-    conn = sqlite3.connect("leads.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     query = (
         "SELECT id, name, phone, zip, status, last_msg, ai_notes FROM leads WHERE 1=1"
@@ -31,7 +35,7 @@ def filter_leads(criteria):
 
 
 def export_leads_csv(client_id=None):
-    conn = sqlite3.connect("leads.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     if client_id is not None:
         cursor.execute(
@@ -53,7 +57,7 @@ def export_leads_csv(client_id=None):
 
 
 def add_note_to_lead(lead_id, note):
-    conn = sqlite3.connect("leads.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("UPDATE leads SET ai_notes = ? WHERE id = ?", (note, lead_id))
     conn.commit()

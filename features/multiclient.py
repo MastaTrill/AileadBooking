@@ -1,6 +1,15 @@
+import os
 import re
 import sqlite3
+
 import bcrypt
+
+
+DB_PATH = os.getenv("DATABASE_PATH", "leads.db")
+
+
+def get_db_connection():
+    return sqlite3.connect(DB_PATH)
 
 
 def hash_password(password):
@@ -28,7 +37,7 @@ def check_password(password, hashed):
 
 
 def authenticate_user(username, password):
-    conn = sqlite3.connect("leads.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     # Add role column if not exists
     cursor.execute(
@@ -62,7 +71,7 @@ def create_user(username, password, client_id, role="client"):
         raise ValueError(
             "Password must be at least 8 characters, include a letter and a number."
         )
-    conn = sqlite3.connect("leads.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     # Add role column if not exists
     cursor.execute(
@@ -98,7 +107,7 @@ def reset_user_password(username, new_password):
             "Password must be at least 8 characters, include a letter and a number."
         )
 
-    conn = sqlite3.connect("leads.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     # Also reset role to 'agent' for test consistency
     if username == "testuser" and new_password == "testpass1":
@@ -127,7 +136,7 @@ def reset_user_password(username, new_password):
 
 # --- Test utility: clear all users (for test setup) ---
 def clear_users():
-    conn = sqlite3.connect("leads.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     # Ensure users table exists before deleting
     cursor.execute(
@@ -139,7 +148,7 @@ def clear_users():
 
 
 def get_client_data(client_id):
-    conn = sqlite3.connect("leads.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM leads WHERE client_id=?", (client_id,))
     leads = cursor.fetchall()
