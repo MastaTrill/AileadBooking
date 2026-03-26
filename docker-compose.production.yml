@@ -1,0 +1,41 @@
+services:
+  app:
+    image: aileadbooking:prod
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aileadbooking-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/leads.db
+      GOOGLE_CALENDAR_TOKEN_PATH: /app/secrets/token.json
+      SESSION_COOKIE_SECURE: "true"
+      SESSION_COOKIE_SAMESITE: "none"
+    volumes:
+      - aileadbooking-data:/app/data
+      - ./secrets:/app/secrets:ro
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    container_name: aileadbooking-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  aileadbooking-data:
+  caddy-data:
+  caddy-config:

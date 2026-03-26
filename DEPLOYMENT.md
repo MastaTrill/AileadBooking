@@ -131,3 +131,52 @@ docker run -d \
   -v %cd%/token.json:/app/secrets/token.json \
   aileadbooking:latest
 ```
+
+## HTTPS Docker Deployment
+
+For a public single-server deployment with automatic HTTPS, this repo now includes:
+
+- `docker-compose.production.yml`
+- `Caddyfile`
+
+Prerequisites:
+
+1. Point your domain DNS to the server running Docker.
+2. Set `APP_DOMAIN` in the shell or environment before starting Compose.
+3. Put your real Google Calendar OAuth token at `./secrets/token.json` if Calendar is enabled.
+4. Fill the missing HubSpot and SMTP values in `.env`.
+
+Example startup:
+
+```sh
+set APP_DOMAIN=app.example.com
+docker compose -f docker-compose.production.yml up -d --build
+```
+
+What this does:
+
+- runs the FastAPI app in one container
+- mounts persistent storage for `/app/data/leads.db`
+- mounts the `./secrets` folder read-only for Calendar access
+- puts Caddy in front of the app for HTTPS on ports `80` and `443`
+
+Notes:
+
+- `SESSION_COOKIE_SECURE=true` and `SESSION_COOKIE_SAMESITE=none` are forced in the production Compose file for cross-origin HTTPS-safe cookies.
+- If you do not have Calendar enabled yet, the app will still start; Calendar features will stay inactive until `./secrets/token.json` exists.
+- If ports `80` or `443` are already in use, stop the conflicting service first.
+
+## Integration Readiness Check
+
+You can verify secrets and external integrations with:
+
+```sh
+.venv314\Scripts\python.exe scripts\check_integrations.py
+```
+
+This checks:
+
+- Gemini connectivity
+- HubSpot key presence
+- SMTP credential completeness and login
+- Google Calendar token availability
