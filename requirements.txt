@@ -11,3 +11,4 @@ python-multipart
 google-api-python-client
 google-auth-oauthlib
 bcrypt
+supabase

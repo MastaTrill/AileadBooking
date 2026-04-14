@@ -30,6 +30,7 @@ from features.multiclient import (
     validate_username,
 )
 from features.webchat import handle_webchat_message
+from features.db import USE_SUPABASE
 
 load_dotenv()
 
@@ -489,9 +490,7 @@ def process_inbound_message(
                 if calendar_sync.check_conflict(
                     start_time.isoformat(), end_time.isoformat()
                 ):
-                    ai_msg = (
-                        f"Sorry, there is a scheduling conflict at {start_time.isoformat()}."
-                    )
+                    ai_msg = f"Sorry, there is a scheduling conflict at {start_time.isoformat()}."
                 else:
                     event_id = create_calendar_event(
                         "Roofing Appointment",
@@ -515,9 +514,7 @@ def process_inbound_message(
                         ),
                     )
                     appointment_id = cursor.lastrowid
-                    ai_msg = (
-                        f"Perfect! I've scheduled you for {start_time.isoformat()} ({user_tz})."
-                    )
+                    ai_msg = f"Perfect! I've scheduled you for {start_time.isoformat()} ({user_tz})."
 
         crm.sync_lead_to_crm(
             {
@@ -585,9 +582,7 @@ async def register(payload: RegisterRequest) -> dict[str, str]:
         )
 
     try:
-        create_user(
-            payload.username, payload.password, payload.client_id, payload.role
-        )
+        create_user(payload.username, payload.password, payload.client_id, payload.role)
         if payload.email:
             send_email(
                 payload.email,
@@ -852,7 +847,9 @@ async def export_leads(request: Request) -> StreamingResponse:
     require_role(user, ["admin"])
     csv_content = export_leads_csv(user["client_id"])
     headers = {"Content-Disposition": "attachment; filename=leads.csv"}
-    return StreamingResponse(iter([csv_content]), media_type="text/csv", headers=headers)
+    return StreamingResponse(
+        iter([csv_content]), media_type="text/csv", headers=headers
+    )
 
 
 @app.post("/admin/leads/{lead_id}/tags")
