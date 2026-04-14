@@ -1,6 +1,8 @@
 import os
 
 os.environ["USE_SUPABASE"] = "false"
+os.environ["SUPABASE_URL"] = ""
+os.environ["SUPABASE_KEY"] = ""
 
 import sqlite3
 from pathlib import Path
