@@ -25,12 +25,12 @@ except Exception:
 
 
 def _candidate_models() -> list[str]:
-    preferred = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
+    preferred = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-001").strip()
     models = [
         preferred,
+        "gemini-2.0-flash-001",
         "gemini-2.0-flash",
-        "gemini-2.0-flash-lite",
-        "gemini-1.5-flash",
+        "gemini-flash-latest",
     ]
     unique: list[str] = []
     for m in models:

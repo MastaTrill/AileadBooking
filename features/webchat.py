@@ -8,12 +8,12 @@ load_dotenv()
 
 
 def _candidate_models() -> list[str]:
-    preferred = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
+    preferred = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-001").strip()
     candidates = [
         preferred,
+        "gemini-2.0-flash-001",
         "gemini-2.0-flash",
-        "gemini-2.0-flash-lite",
-        "gemini-1.5-flash",
+        "gemini-flash-latest",
     ]
     deduped: list[str] = []
     for model_name in candidates:
