@@ -76,7 +76,7 @@ def seed_followup(lead_id, message="Ping", sent=0):
 
 def test_health_check():
     reset_app_state()
-    resp = client.get("/")
+    resp = client.get("/health")
     assert resp.status_code == 200
     assert resp.json()["status"] == "online"
 

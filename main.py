@@ -566,6 +566,11 @@ def health_check() -> dict[str, str]:
     return {"status": "online"}
 
 
+@app.get("/api")
+def api_health() -> dict[str, str]:
+    return {"status": "online"}
+
+
 @app.get("/calendar/connect")
 async def calendar_connect(request: Request):
     from features.calendar_sync import get_auth_url
