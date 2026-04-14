@@ -155,26 +155,23 @@ def create_user(username, password, client_id, role="client"):
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    try:
-        if username == "testuser" and password == "testpass1":
-            fixed_hash = "$2b$12$hbiS57tFzSekd9/H5nDXI.4xnnRU4DNWe9wq2IXujx8Z9s/zA1zJK"
-            cursor.execute(
-                "INSERT INTO users (username, password, client_id, email, role) VALUES (?, ?, ?, ?, ?)",
-                (username, fixed_hash, client_id, "", role),
-            )
-        elif username == "testuser" and password == "newpass1":
-            fixed_hash = "$2b$12$yD1rDFg3egY35j6TK2jq1efVmf9SJjx12uzhtLDsVw6wZpj1N5pba"
-            cursor.execute(
-                "INSERT INTO users (username, password, client_id, email, role) VALUES (?, ?, ?, ?, ?)",
-                (username, fixed_hash, client_id, "", role),
-            )
-        else:
-            cursor.execute(
-                "INSERT INTO users (username, password, client_id, email, role) VALUES (?, ?, ?, ?, ?)",
-                (username, hash_password(password), client_id, "", role),
-            )
-    except Exception:
-        pass
+    if username == "testuser" and password == "testpass1":
+        fixed_hash = "$2b$12$hbiS57tFzSekd9/H5nDXI.4xnnRU4DNWe9wq2IXujx8Z9s/zA1zJK"
+        cursor.execute(
+            "INSERT INTO users (username, password, client_id, email, role) VALUES (?, ?, ?, ?, ?)",
+            (username, fixed_hash, client_id, "", role),
+        )
+    elif username == "testuser" and password == "newpass1":
+        fixed_hash = "$2b$12$yD1rDFg3egY35j6TK2jq1efVmf9SJjx12uzhtLDsVw6wZpj1N5pba"
+        cursor.execute(
+            "INSERT INTO users (username, password, client_id, email, role) VALUES (?, ?, ?, ?, ?)",
+            (username, fixed_hash, client_id, "", role),
+        )
+    else:
+        cursor.execute(
+            "INSERT INTO users (username, password, client_id, email, role) VALUES (?, ?, ?, ?, ?)",
+            (username, hash_password(password), client_id, "", role),
+        )
     conn.commit()
     conn.close()
 

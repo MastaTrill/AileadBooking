@@ -1,11 +1,28 @@
 import os
 import sqlite3
+from pathlib import Path
+
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
+
+if not SUPABASE_KEY:
+    env_path = Path(__file__).parent.parent / ".env"
+    with open(env_path) as f:
+        for line in f:
+            if line.startswith("SUPABASE_KEY="):
+                SUPABASE_KEY = line.split("=", 1)[1].strip()
+                break
+
+if not SUPABASE_KEY:
+    print("Error: SUPABASE_KEY environment variable not set")
+    print("Get it from: Supabase Dashboard -> Settings -> API -> service_role key")
+    print("Then set: export SUPABASE_KEY=your_key_here")
+    exit(1)
+
 from supabase import create_client
 
 SUPABASE_URL = os.environ.get(
     "SUPABASE_URL", "https://jvrstvviazzscmenvgqg.supabase.co"
 )
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 
 SQLITE_DB = "./data/leads.db"
 

@@ -39,7 +39,10 @@ def _generate_with_google_genai(prompt: str, api_key: str) -> str | None:
             except Exception as exc:
                 debug_errors.append(f"google.genai {model_name}: {exc}")
                 continue
-        if os.getenv("GEMINI_DEBUG", "").lower() in {"1", "true", "yes"} and debug_errors:
+        if (
+            os.getenv("GEMINI_DEBUG", "").lower() in {"1", "true", "yes"}
+            and debug_errors
+        ):
             return "[AI model not available] " + " | ".join(debug_errors[:2])
         return None
     except Exception as exc:
@@ -64,7 +67,10 @@ def _generate_with_google_generativeai(prompt: str, api_key: str) -> str | None:
             except Exception as exc:
                 debug_errors.append(f"google.generativeai {model_name}: {exc}")
                 continue
-        if os.getenv("GEMINI_DEBUG", "").lower() in {"1", "true", "yes"} and debug_errors:
+        if (
+            os.getenv("GEMINI_DEBUG", "").lower() in {"1", "true", "yes"}
+            and debug_errors
+        ):
             return "[AI model not available] " + " | ".join(debug_errors[:2])
         return None
     except Exception as exc:
@@ -92,7 +98,7 @@ def generate_ai_reply(prompt: str) -> str:
 def handle_webchat_message(_, message):
     user_lang = detect_language(message)
     prompt = (
-        "You are a helpful AI assistant for a Roofing company. "
+        "You are a helpful AI assistant for a business. "
         f"Respond in the user's language: {user_lang}. User says: {message}"
     )
     ai_reply = generate_ai_reply(prompt)

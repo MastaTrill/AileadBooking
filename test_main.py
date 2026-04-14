@@ -1,4 +1,7 @@
 import os
+
+os.environ["USE_SUPABASE"] = "false"
+
 import sqlite3
 from pathlib import Path
 
@@ -212,9 +215,7 @@ def test_calendar_endpoints(monkeypatch):
     assert rescheduled.status_code == 200
     assert rescheduled.json()["status"] == "rescheduled"
 
-    cancelled = client.post(
-        "/calendar/cancel", json={"appointment_id": appointment_id}
-    )
+    cancelled = client.post("/calendar/cancel", json={"appointment_id": appointment_id})
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "cancelled"
 

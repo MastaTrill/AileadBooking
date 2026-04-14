@@ -31,6 +31,7 @@ from features.multiclient import (
 )
 from features.webchat import handle_webchat_message
 from features.db import USE_SUPABASE
+from features.voice import handle_voice_call
 
 load_dotenv()
 
@@ -146,6 +147,11 @@ class FollowupUpdateRequest(BaseModel):
     message: str | None = None
     due_time: str | None = None
     sent: bool | None = None
+
+
+class VoiceCallRequest(BaseModel):
+    audio: str  # base64 encoded
+    format: str = "wav"
 
 
 class AdminLeadFilterRequest(BaseModel):
@@ -549,13 +555,87 @@ def process_inbound_message(
 
 
 @app.get("/")
+@app.get("/index")
+@app.get("/home")
+async def index_page(request: Request):
+    return templates.TemplateResponse(request, "index.html", {})
+
+
+@app.get("/health")
 def health_check() -> dict[str, str]:
-    return {"status": "online", "bot": "LeadGen AI Active"}
+    return {"status": "online"}
+
+
+@app.get("/calendar/connect")
+async def calendar_connect(request: Request):
+    from features.calendar_sync import get_auth_url
+
+    user = get_current_user(request)
+    result = get_auth_url()
+    if result and isinstance(result, dict):
+        return result
+    return {"message": "Setup required. See documentation."}
+
+
+@app.get("/calendar/callback")
+async def calendar_callback(code: str = None, error: str = None):
+    if error:
+        return {"message": f"Auth error: {error}"}
+
+    if not code:
+        return {"message": "No authorization code provided"}
+
+    try:
+        from google_auth_oauthlib.flow import Flow
+        import os
+
+        client_secret_path = os.getenv("GOOGLE_CLIENT_SECRET", "client_secret.json")
+        flow = Flow.from_client_secrets_file(
+            client_secret_path,
+            scopes=["https://www.googleapis.com/auth/calendar"],
+            redirect_uri="http://localhost:8080/calendar/callback",
+        )
+        flow.fetch_token(code=code)
+
+        creds = flow.credentials
+        token_path = os.getenv("GOOGLE_CALENDAR_TOKEN_PATH", "token.json")
+        import json
+
+        with open(token_path, "w") as f:
+            json.dump(
+                {
+                    "token": creds.token,
+                    "refresh_token": creds.refresh_token,
+                    "token_uri": creds.token_uri,
+                    "client_id": creds.client_id,
+                    "client_secret": creds.client_secret,
+                    "scopes": list(creds.scopes),
+                },
+                f,
+            )
+
+        return {"message": "Calendar connected successfully!", "success": True}
+    except Exception as e:
+        return {"message": f"Error: {str(e)}"}
+
+
+@app.get("/calendar/status")
+async def calendar_status(request: Request):
+    from features.calendar_sync import get_calendar_service
+
+    user = get_current_user(request)
+    service = get_calendar_service()
+    return {"connected": service is not None}
 
 
 @app.get("/login")
 async def login_page(request: Request):
     return templates.TemplateResponse(request, "login.html", {})
+
+
+@app.get("/app")
+async def frontend_page(request: Request):
+    return templates.TemplateResponse(request, "frontend.html", {})
 
 
 @app.get("/register")
@@ -1259,3 +1339,17 @@ async def audit_logs(
     user = get_current_user(request)
     require_role(user, ["admin"])
     return {"items": tail_log_lines(limit)}
+
+
+@app.post("/voice/call")
+async def voice_call(payload: VoiceCallRequest, request: Request) -> dict[str, Any]:
+    import base64
+
+    get_current_user(request)
+    try:
+        audio_data = base64.b64decode(payload.audio)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid audio data")
+
+    result = handle_voice_call(audio_data, payload.format)
+    return result
