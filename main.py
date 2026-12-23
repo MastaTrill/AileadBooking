@@ -30,7 +30,6 @@ from features.multiclient import (
     validate_username,
 )
 from features.webchat import handle_webchat_message
-from features.db import USE_SUPABASE
 from features.voice import handle_voice_call
 
 load_dotenv()
@@ -313,7 +312,9 @@ def create_session(username: str, client_id: int, role: str) -> str:
     now = utc_now().isoformat()
     conn = get_db_connection()
     conn.execute(
-        "INSERT INTO sessions (session_id, username, client_id, role, created_at, last_active) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO sessions "
+        "(session_id, username, client_id, role, created_at, last_active) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
         (session_id, username, client_id, role, now, now),
     )
     conn.commit()
@@ -506,7 +507,10 @@ def process_inbound_message(
                         user_tz,
                     )
                     cursor.execute(
-                        "INSERT INTO appointments (lead_id, client_id, event_id, title, description, start_time, end_time, timezone, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        "INSERT INTO appointments "
+                        "(lead_id, client_id, event_id, title, description, "
+                        "start_time, end_time, timezone, status) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (
                             lead_id,
                             client_id,
@@ -575,7 +579,7 @@ def api_health() -> dict[str, str]:
 async def calendar_connect(request: Request):
     from features.calendar_sync import get_auth_url
 
-    user = get_current_user(request)
+    get_current_user(request)
     result = get_auth_url()
     if result and isinstance(result, dict):
         return result
@@ -628,7 +632,7 @@ async def calendar_callback(code: str = None, error: str = None):
 async def calendar_status(request: Request):
     from features.calendar_sync import get_calendar_service
 
-    user = get_current_user(request)
+    get_current_user(request)
     service = get_calendar_service()
     return {"connected": service is not None}
 
@@ -845,10 +849,15 @@ async def list_leads(
         params.append(f"%{phone}%")
 
     where_clause = " AND ".join(where)
-    cursor.execute(f"SELECT COUNT(*) AS count FROM leads WHERE {where_clause}", params)
+    # where_clause is assembled only from hardcoded column predicates.
+    cursor.execute(
+        f"SELECT COUNT(*) AS count FROM leads WHERE {where_clause}",  # nosec B608
+        params,
+    )
     total = cursor.fetchone()["count"]
     cursor.execute(
-        f"SELECT id, name, phone, zip, status, last_msg, ai_notes, client_id FROM leads WHERE {where_clause} ORDER BY id DESC LIMIT ? OFFSET ?",
+        "SELECT id, name, phone, zip, status, last_msg, ai_notes, client_id "
+        f"FROM leads WHERE {where_clause} ORDER BY id DESC LIMIT ? OFFSET ?",  # nosec B608
         [*params, limit, offset],
     )
     leads = [serialize_lead(conn, row) for row in cursor.fetchall()]
@@ -879,7 +888,7 @@ async def update_lead(
     fetch_lead_for_client(conn, user["client_id"], lead_id)
     assignments = ", ".join(f"{key}=?" for key in updates)
     conn.execute(
-        f"UPDATE leads SET {assignments} WHERE id=? AND client_id=?",
+        f"UPDATE leads SET {assignments} WHERE id=? AND client_id=?",  # nosec B608
         [*updates.values(), lead_id, user["client_id"]],
     )
     conn.commit()
@@ -999,7 +1008,10 @@ async def calendar_book(
     )
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO appointments (lead_id, client_id, event_id, title, description, start_time, end_time, timezone, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO appointments "
+        "(lead_id, client_id, event_id, title, description, "
+        "start_time, end_time, timezone, status) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             payload.lead_id,
             user["client_id"],
@@ -1225,7 +1237,7 @@ async def update_followup(
         db_updates["sent"] = int(db_updates["sent"])
     assignments = ", ".join(f"{key}=?" for key in db_updates)
     cursor.execute(
-        f"UPDATE followups SET {assignments} WHERE id=?",
+        f"UPDATE followups SET {assignments} WHERE id=?",  # nosec B608
         [*db_updates.values(), followup_id],
     )
     conn.commit()

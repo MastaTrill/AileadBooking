@@ -43,7 +43,7 @@ def get_sqlite_data(conn):
         "webchat_messages",
     ]
     for table in tables:
-        cur.execute(f"SELECT * FROM {table}")
+        cur.execute(f"SELECT * FROM {table}")  # nosec B608
         data[table] = cur.fetchall()
         print(f"  {table}: {len(data[table])} rows")
 

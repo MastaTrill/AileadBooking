@@ -57,7 +57,7 @@ def query_all(query: str, params: tuple = ()) -> list[dict]:
 
         filters = {}
         if len(parts) > 1:
-            where_part = query[len(parts[0]) + 5 :]
+            where_part = query[len(parts[0]) + 5:]
             for w in where_part.split("AND"):
                 w = w.strip()
                 if "=" in w:
@@ -124,8 +124,6 @@ def execute(query: str, params: tuple = ()) -> int:
 
 
 def _execute_insert_supabase(query: str, params: tuple) -> int:
-    from supabase import create_client
-
     supabase = get_supabase_client()
     if supabase is None:
         return 0

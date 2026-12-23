@@ -29,13 +29,13 @@ def get_booking_stats(client_id=None):
 
         total_leads = len(leads)
         booked_leads = sum(
-            1 for l in leads if l.get("status", "").lower().find("book") >= 0
+            1 for lead in leads if lead.get("status", "").lower().find("book") >= 0
         )
         booking_rate = (booked_leads / total_leads) * 100 if total_leads else 0
 
         sources = {}
-        for l in leads:
-            zip_code = l.get("zip", "")
+        for lead in leads:
+            zip_code = lead.get("zip", "")
             if zip_code:
                 sources[zip_code] = sources.get(zip_code, 0) + 1
 

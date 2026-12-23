@@ -1,7 +1,6 @@
 import csv
 import io
 import os
-from functools import reduce
 
 from features.db import USE_SUPABASE
 
