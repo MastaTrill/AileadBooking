@@ -1,10 +1,9 @@
 import os
 import re
-from functools import wraps
 
 import bcrypt
 
-from features.db import query_one, query_all, execute, USE_SUPABASE
+from features.db import USE_SUPABASE
 
 DB_PATH = os.getenv("DATABASE_PATH", "leads.db")
 
@@ -45,7 +44,7 @@ def _table_exists():
 
         supabase = get_supabase_client()
         if supabase:
-            result = supabase.table("users").select("id").limit(1).execute()
+            supabase.table("users").select("id").limit(1).execute()
             return True
         return False
     conn = get_db_connection()

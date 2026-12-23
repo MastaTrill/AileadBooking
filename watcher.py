@@ -1,5 +1,4 @@
 import asyncio
-import os
 import random
 
 from dotenv import load_dotenv
@@ -14,7 +13,11 @@ load_dotenv()
 
 def get_ai_reply(user_text):
     user_lang = detect_language(user_text)
-    prompt = f"You are a helpful assistant for a Roofing company. Be concise and professional. Respond in the user's language: {user_lang}. Lead says: {user_text}"
+    prompt = (
+        "You are a helpful assistant for a Roofing company. "
+        "Be concise and professional. "
+        f"Respond in the user's language: {user_lang}. Lead says: {user_text}"
+    )
     ai_reply = generate_ai_reply(prompt)
     if user_lang != "en":
         ai_reply = translate_text(ai_reply, user_lang)

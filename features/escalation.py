@@ -1,17 +1,16 @@
 # Human escalation alerts module (stub)
+import os
+
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
 
 URGENT_KEYWORDS = ["emergency", "urgent", "asap", "immediately", "leak", "now"]
 
 
 def is_urgent(text):
     return any(word in text.lower() for word in URGENT_KEYWORDS)
-
-
-import os
-import requests
-from dotenv import load_dotenv
-
-load_dotenv()
 
 
 def notify_owner(lead_info):
